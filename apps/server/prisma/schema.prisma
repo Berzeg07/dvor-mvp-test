@@ -1,0 +1,174 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  user
+  moderator
+  admin
+}
+
+enum StaffSection {
+  communities
+  appeals
+}
+
+enum SectionAccess {
+  full
+  limited
+}
+
+enum MembershipRole {
+  resident
+  manager
+}
+
+enum AppealCategory {
+  plumbing
+  electricity
+  elevator
+  yard
+  common
+  other
+}
+
+enum AppealStatus {
+  new
+  in_progress
+  resolved
+  rejected
+  cancelled
+}
+
+enum AppealEventType {
+  created
+  status_changed
+}
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  passwordHash String
+  displayName  String
+  role         UserRole @default(user)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  refreshTokens       RefreshToken[]
+  staffAccess         StaffAccess[]
+  memberships         Membership[]
+  createdCommunities  Community[]    @relation("CommunityCreator")
+  createdInvites      Invite[]       @relation("InviteCreator")
+  authoredAppeals     Appeal[]       @relation("AppealAuthor")
+  appealEvents        AppealEvent[]  @relation("AppealEventActor")
+}
+
+model StaffAccess {
+  id      String         @id @default(uuid())
+  userId  String
+  user    User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  section StaffSection
+  access  SectionAccess
+
+  @@unique([userId, section])
+  @@index([userId])
+}
+
+model Community {
+  id          String   @id @default(uuid())
+  name        String
+  address     String
+  createdById String
+  createdBy   User     @relation("CommunityCreator", fields: [createdById], references: [id])
+  createdAt   DateTime @default(now())
+
+  memberships Membership[]
+  invites     Invite[]
+  appeals     Appeal[]
+
+  @@index([createdById])
+}
+
+model Membership {
+  id          String         @id @default(uuid())
+  communityId String
+  community   Community      @relation(fields: [communityId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role        MembershipRole
+  createdAt   DateTime       @default(now())
+
+  @@unique([communityId, userId])
+  @@index([userId])
+}
+
+model Invite {
+  id          String    @id @default(uuid())
+  communityId String
+  community   Community @relation(fields: [communityId], references: [id], onDelete: Cascade)
+  code        String    @unique
+  createdById String
+  createdBy   User      @relation("InviteCreator", fields: [createdById], references: [id])
+  expiresAt   DateTime
+  revokedAt   DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([communityId])
+  @@index([createdById])
+}
+
+model Appeal {
+  id          String         @id @default(uuid())
+  communityId String
+  community   Community      @relation(fields: [communityId], references: [id], onDelete: Cascade)
+  authorId    String
+  author      User           @relation("AppealAuthor", fields: [authorId], references: [id])
+  category    AppealCategory
+  title       String
+  body        String
+  place       String
+  status      AppealStatus
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  events      AppealEvent[]
+
+  @@index([communityId])
+  @@index([authorId])
+  @@index([status])
+}
+
+model AppealEvent {
+  id         String          @id @default(uuid())
+  appealId   String
+  appeal     Appeal          @relation(fields: [appealId], references: [id], onDelete: Cascade)
+  actorId    String
+  actor      User            @relation("AppealEventActor", fields: [actorId], references: [id])
+  type       AppealEventType
+  fromStatus AppealStatus?
+  toStatus   AppealStatus
+  comment    String?
+  createdAt  DateTime        @default(now())
+
+  @@index([appealId])
+}
+
+model RefreshToken {
+  id        String    @id @default(uuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique
+  familyId  String
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+  @@index([familyId])
+  @@index([expiresAt])
+}

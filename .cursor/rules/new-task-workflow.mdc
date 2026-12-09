@@ -1,0 +1,24 @@
+---
+description: Новая задача — план, минимальный diff, typecheck, тесты
+alwaysApply: true
+---
+
+# Workflow новой задачи
+
+- Перед правками: короткий план (3–5 пунктов), без лишнего рефакторинга.
+- Минимальный diff: не трогать файлы вне scope задачи.
+- Коммиты и PR — только по явной просьбе пользователя.
+
+## После правок (обязательно)
+
+1. **Typecheck** затронутых пакетов:
+   - `pnpm --filter @dvor/web typecheck`
+   - `pnpm --filter @dvor/admin typecheck`
+   - `pnpm --filter @dvor/server typecheck`
+   - `pnpm --filter @dvor/shared typecheck`
+   - `pnpm --filter @dvor/worker typecheck`
+2. **Тесты** на новую/изменённую логику; прогнать затронутые test-файлы.
+3. **Линтер** по изменённым файлам: `pnpm exec eslint <paths>`.
+4. UI-only без логики — тест опционален; typecheck и линтер обязательны.
+
+Подробный чеклист: `.cursor/skills/after-feature-checks/SKILL.md`.

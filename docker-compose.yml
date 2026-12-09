@@ -1,0 +1,42 @@
+name: dvor
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: dvor-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-dvor}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-dvor}
+      POSTGRES_DB: ${POSTGRES_DB:-dvor}
+    ports:
+      - '${POSTGRES_PORT:-5542}:5432'
+    volumes:
+      - dvor_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:-dvor} -d ${POSTGRES_DB:-dvor}']
+      interval: 5s
+      timeout: 5s
+      retries: 15
+      start_period: 20s
+
+  redis:
+    image: redis:7-alpine
+    container_name: dvor-redis
+    restart: unless-stopped
+    ports:
+      - '${REDIS_PORT:-6489}:6379'
+    volumes:
+      - dvor_redis_data:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 5s
+      retries: 15
+      start_period: 10s
+
+volumes:
+  dvor_pg_data:
+    name: dvor_pg_data
+  dvor_redis_data:
+    name: dvor_redis_data

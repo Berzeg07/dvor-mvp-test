@@ -1,0 +1,22 @@
+---
+description: Сервер — модульный монолит
+globs: apps/server/**/*.ts
+alwaysApply: false
+---
+
+# Модульный монолит
+
+Один процесс Fastify. Модуль — папка `src/modules/<name>/`.
+
+- `*.routes.ts` — путь, Zod, код ответа.
+- `*.service.ts` — правила и Prisma этого модуля.
+- `*.mapper.ts` — строка базы в DTO `@dvor/shared`.
+- `*.routes.test.ts` — успех и отказы.
+
+Модуль не читает таблицы чужого модуля запросом Prisma. Чужой факт берётся функцией чужого service.
+
+`lib/` — prisma, redis, refresh. Правил дома и обращений там нет.
+
+Регистрация модуля — в `app.ts`. Новый префикс API ещё и в `vite.api-prefixes.ts` обоих клиентов.
+
+Контракт: `docs/project/architecture.md`.

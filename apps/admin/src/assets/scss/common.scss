@@ -1,0 +1,27 @@
+@use "vendors";
+@use "utils";
+@use "vars" as *;
+
+html {
+  color-scheme: light;
+  background: #f0f0f1;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  color: #1d2327;
+  background: #f0f0f1;
+
+  .v-btn {
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  font-family: $font-family;
+  -webkit-font-smoothing: antialiased;
+}
+
+#app {
+  min-height: 100vh;
+}
