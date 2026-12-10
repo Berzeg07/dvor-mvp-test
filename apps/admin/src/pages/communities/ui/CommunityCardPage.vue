@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { RouterLink, useRoute } from 'vue-router'
+import { useRoute } from 'vue-router'
 import type { CommunityDetail, StaffUser } from '@dvor/shared'
 import { fetchCommunity, updateCommunity } from '@/entities/community'
 import { useSessionStore } from '@/entities/session'
@@ -92,7 +92,6 @@ onMounted(load)
 
 <template>
   <section class="community-card">
-    <RouterLink class="community-card__back" to="/communities">К списку</RouterLink>
     <UiSkeleton v-if="loading" height="8rem" />
     <v-alert v-else-if="errorMessage && !detail" type="error" density="compact">{{ errorMessage }}</v-alert>
     <template v-else-if="detail">
@@ -169,11 +168,6 @@ onMounted(load)
   display: flex;
   flex-direction: column;
   gap: to-rem(16);
-
-  &__back {
-    color: var(--admin-primary);
-    text-decoration: none;
-  }
 
   &__form {
     max-width: to-rem(640);

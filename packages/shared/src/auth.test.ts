@@ -37,6 +37,15 @@ describe('auth schemas', () => {
     ).toThrow()
   })
 
+  it('rejects an email without @', () => {
+    expect(() =>
+      AuthLoginSchema.parse({
+        email: 'berezg86gmail.com',
+        password: 'resident12',
+      }),
+    ).toThrow()
+  })
+
   it('accepts roles', () => {
     expect(UserRoleSchema.parse('admin')).toBe('admin')
     expect(UserRoleSchema.parse('user')).toBe('user')

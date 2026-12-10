@@ -38,6 +38,7 @@ const newLevel = ref<StaffGrant['access']>('full')
 
 const passwordDialog = ref(false)
 const generatedPassword = ref('')
+const passwordCopied = ref(false)
 
 const deleteDialog = ref(false)
 const deleteTarget = ref<StaffUser | null>(null)
@@ -142,6 +143,7 @@ function removeSection(section: StaffSection) {
 
 function showPassword(password: string, message: string) {
   generatedPassword.value = password
+  passwordCopied.value = false
   passwordDialog.value = true
   successMessage.value = message
 }
@@ -251,6 +253,7 @@ async function confirmTransfer() {
 async function copyPassword() {
   try {
     await navigator.clipboard.writeText(generatedPassword.value)
+    passwordCopied.value = true
     successMessage.value = 'Пароль скопирован'
   } catch {
     errorMessage.value = 'Не удалось скопировать пароль'
@@ -294,7 +297,7 @@ async function copyPassword() {
         :items-per-page="20"
         hover
       >
-        <template #item.email="{ item }">
+        <template #[`item.email`]="{ item }">
           <button
             v-if="item.role !== 'admin'"
             type="button"
@@ -305,15 +308,15 @@ async function copyPassword() {
           </button>
           <span v-else>{{ item.email }}</span>
         </template>
-        <template #item.role="{ item }">{{ roleLabel(item.role) }}</template>
-        <template #item.isActive="{ item }">
+        <template #[`item.role`]="{ item }">{{ roleLabel(item.role) }}</template>
+        <template #[`item.isActive`]="{ item }">
           <v-chip size="small" :color="item.isActive ? 'success' : 'default'" variant="tonal">
             {{ item.isActive ? 'Активен' : 'Отключён' }}
           </v-chip>
         </template>
-        <template #item.sections="{ item }">{{ sectionsSummary(item) }}</template>
-        <template #item.communities="{ item }">{{ communitiesSummary(item) }}</template>
-        <template #item.actions="{ item }">
+        <template #[`item.sections`]="{ item }">{{ sectionsSummary(item) }}</template>
+        <template #[`item.communities`]="{ item }">{{ communitiesSummary(item) }}</template>
+        <template #[`item.actions`]="{ item }">
           <div v-if="item.role !== 'admin'" class="access-configurator__actions">
             <v-btn icon="mdi-pencil" variant="text" size="small" title="Изменить" @click="openEdit(item)" />
             <v-btn
@@ -374,13 +377,24 @@ async function copyPassword() {
     <v-dialog v-model="passwordDialog" max-width="480">
       <v-card>
         <v-card-title>Пароль управляющего</v-card-title>
-        <v-card-text>
-          <p>Скопируйте пароль сейчас. Повторно он не показывается.</p>
-          <p class="access-configurator__password">{{ generatedPassword }}</p>
+        <v-card-text class="access-configurator__password-dialog">
+          <p class="access-configurator__password-hint">
+            Скопируйте пароль сейчас. Повторно он не показывается.
+          </p>
+          <div class="access-configurator__password-row">
+            <p class="access-configurator__password">{{ generatedPassword }}</p>
+            <v-btn
+              icon="mdi-content-copy"
+              variant="text"
+              aria-label="Скопировать пароль"
+              title="Скопировать"
+              @click="copyPassword"
+            />
+          </div>
+          <p v-if="passwordCopied" class="access-configurator__password-copied">Пароль скопирован</p>
         </v-card-text>
         <v-card-actions>
           <v-spacer />
-          <v-btn variant="text" @click="copyPassword">Скопировать</v-btn>
           <v-btn class="admin-panel__btn-primary" @click="passwordDialog = false">Закрыть</v-btn>
         </v-card-actions>
       </v-card>
@@ -469,9 +483,44 @@ async function copyPassword() {
     gap: to-rem(8);
   }
 
+  &__password-dialog {
+    display: flex;
+    flex-direction: column;
+    gap: to-rem(12);
+  }
+
+  &__password-hint,
+  &__password-copied {
+    margin: 0;
+  }
+
+  &__password-hint {
+    color: var(--admin-muted);
+  }
+
+  &__password-row {
+    display: flex;
+    align-items: center;
+    gap: to-rem(8);
+    padding: to-rem(4) to-rem(4) to-rem(4) to-rem(12);
+    border: 1px solid var(--admin-border);
+    border-radius: to-rem(4);
+    background: #f6f7f7;
+  }
+
   &__password {
-    font-family: monospace;
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    font-family: ui-monospace, Consolas, monospace;
     font-size: to-rem(18);
+    letter-spacing: 0.04em;
+    word-break: break-all;
+  }
+
+  &__password-copied {
+    color: var(--admin-primary);
+    font-size: to-rem(13);
   }
 }
 </style>

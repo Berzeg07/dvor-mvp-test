@@ -132,14 +132,17 @@ async function copy(url: string) {
         </template>
         <template #[`item.manager`]="{ item }">{{ item.manager.displayName }}</template>
         <template #[`item.invite`]="{ item }">
-          <button
-            v-if="item.invite"
-            type="button"
-            class="admin-panel__link"
-            @click.stop="copy(item.invite.url)"
-          >
-            {{ item.invite.url }}
-          </button>
+          <div v-if="item.invite" class="communities-page__invite" @click.stop>
+            <span class="admin-panel__link" :title="item.invite.url">{{ item.invite.code }}</span>
+            <v-btn
+              icon="mdi-content-copy"
+              variant="text"
+              size="small"
+              aria-label="Скопировать ссылку приглашения"
+              title="Скопировать"
+              @click="copy(item.invite.url)"
+            />
+          </div>
           <span v-else>Ссылка не действует</span>
         </template>
         <template #[`item.actions`]="{ item }">
@@ -186,6 +189,12 @@ async function copy(url: string) {
 
   &__table :deep(tbody tr) {
     cursor: pointer;
+  }
+
+  &__invite {
+    display: inline-flex;
+    align-items: center;
+    gap: to-rem(2);
   }
 }
 </style>

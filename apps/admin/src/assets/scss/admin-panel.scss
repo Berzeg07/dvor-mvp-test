@@ -21,7 +21,18 @@
   }
 
   &__content {
+    position: relative;
     padding: to-rem(20);
+
+    &--with-back {
+      padding-right: to-rem(132);
+    }
+  }
+
+  &__back {
+    position: absolute;
+    top: to-rem(16);
+    right: to-rem(20);
   }
 
   &__page-title {

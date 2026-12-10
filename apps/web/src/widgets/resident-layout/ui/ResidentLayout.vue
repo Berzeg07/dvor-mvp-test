@@ -1,9 +1,13 @@
 <script setup lang="ts">
-import { useRouter } from 'vue-router'
+import { computed } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { useSessionStore } from '@/entities/session'
+import { residentBackTarget } from '@/shared/config/section-back'
 
 const session = useSessionStore()
 const router = useRouter()
+const route = useRoute()
+const backTo = computed(() => residentBackTarget(route.path))
 
 async function logout() {
   await session.logout()
@@ -19,6 +23,9 @@ async function logout() {
       <button class="resident__logout" type="button" @click="logout">Выйти</button>
     </header>
     <main class="resident__main">
+      <div v-if="backTo" class="resident__back-row">
+        <v-btn variant="outlined" color="primary" :to="backTo">Назад</v-btn>
+      </div>
       <slot />
     </main>
   </div>
@@ -54,6 +61,12 @@ async function logout() {
     width: min(100%, to-rem(760));
     margin: 0 auto;
     padding: to-rem(16);
+  }
+
+  &__back-row {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: to-rem(8);
   }
 }
 </style>

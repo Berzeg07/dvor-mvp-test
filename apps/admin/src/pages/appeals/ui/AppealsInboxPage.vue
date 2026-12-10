@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref, watch } from 'vue'
-import { useRouter } from 'vue-router'
+import { RouterLink, useRouter } from 'vue-router'
 import { APPEAL_CATEGORY_LABELS, APPEAL_STATUSES, APPEAL_STATUS_LABELS, type Appeal, type AppealStatus } from '@dvor/shared'
 import { fetchAppeals } from '@/entities/appeal'
 import { adminErrorText } from '@/shared/lib/admin-error-text'
@@ -54,6 +54,11 @@ watch(status, load)
       item-value="id"
       @click:row="openRow"
     >
+      <template #[`item.title`]="{ item }">
+        <RouterLink class="admin-panel__link" :to="`/appeals/${item.id}`" @click.stop>
+          {{ item.title }}
+        </RouterLink>
+      </template>
       <template #[`item.category`]="{ item }">{{ APPEAL_CATEGORY_LABELS[item.category] }}</template>
       <template #[`item.status`]="{ item }">{{ APPEAL_STATUS_LABELS[item.status] }}</template>
       <template #[`item.author`]="{ item }">{{ item.author.displayName }}</template>

@@ -16,6 +16,8 @@
 
 После первого запуска в базе уже есть дом «ЖК Северный» и три обращения в разных статусах. Сценарий можно смотреть сразу, без ручного заполнения.
 
+Пошагово, с нуля: [docs/guide/mvp.md](./docs/guide/mvp.md).
+
 Новости, оплата, чат, пропуска и остальные темы ТЗ в этот прототип не входят.
 
 ## Стек
@@ -84,6 +86,7 @@ pnpm start
 
 Если порт занят или API не дождался базы: [docs/project/local-setup.md](./docs/project/local-setup.md).
 
+Как работать с разделами: [docs/guide/mvp.md](./docs/guide/mvp.md).  
 Ручная проверка: [docs/qa/manual-checklist.md](./docs/qa/manual-checklist.md).  
 Журнал этого чата: [docs/chat/2026-12-09.md](./docs/chat/2026-12-09.md).  
 Карта документов: [docs/README.md](./docs/README.md).

@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import { useSessionStore } from '@/entities/session'
+import { loginFieldErrors, type LoginField } from '@/pages/login/lib/login-field-errors'
 import { residentErrorText } from '@/shared/lib/resident-error-text'
 import { UiButton } from '@/shared/ui/button'
 
@@ -11,10 +12,24 @@ const email = ref('')
 const password = ref('')
 const loading = ref(false)
 const error = ref('')
+const fieldErrors = ref<Partial<Record<LoginField, string>>>({})
+
+function clearField(field: LoginField) {
+  if (!fieldErrors.value[field]) return
+  const next = { ...fieldErrors.value }
+  delete next[field]
+  fieldErrors.value = next
+}
 
 async function submit(): Promise<void> {
-  loading.value = true
   error.value = ''
+  const errors = loginFieldErrors({ email: email.value, password: password.value })
+  fieldErrors.value = errors
+  if (Object.keys(errors).length > 0) {
+    error.value = residentErrorText('VALIDATION_ERROR')
+    return
+  }
+  loading.value = true
   try {
     await session.login({ email: email.value, password: password.value })
     await router.push('/')
@@ -37,15 +52,16 @@ async function submit(): Promise<void> {
             label="Email"
             type="email"
             autocomplete="email"
-            required
+            :error-messages="fieldErrors.email"
+            @update:model-value="clearField('email')"
           />
           <v-text-field
             v-model="password"
             label="Пароль"
             type="password"
             autocomplete="current-password"
-            minlength="8"
-            required
+            :error-messages="fieldErrors.password"
+            @update:model-value="clearField('password')"
           />
           <v-alert v-if="error" class="mb-4" type="error" density="compact">
             {{ error }}
@@ -86,6 +102,22 @@ export default {
 
     a {
       color: $color-accent;
+    }
+  }
+
+  :deep(.v-input--error) {
+    margin-bottom: to-rem(8);
+
+    .v-field {
+      outline: 2px solid #ef6b73;
+      border-radius: 4px;
+    }
+
+    .v-input__details {
+      align-items: flex-start;
+      min-height: to-rem(44);
+      padding-top: to-rem(16);
+      padding-bottom: to-rem(10);
     }
   }
 }
